@@ -12,7 +12,8 @@ if (!window.claude) {
         "CP": "Codeforces",
         "JOB": "Internship",
         "RUN": "Running",
-        "STUDY": "Study"
+        "STUDY": "Study",
+        "RIDE": "Cycling"
       },
       "items": [
         {
@@ -207,6 +208,28 @@ if (!window.claude) {
             "2027-03-06": "Long: 6 km slow, 8:30/km or slower",
             "2027-03-13": "5K test: aim for under 34:00"
           }
+        },
+        {
+          "id": "rideeasy",
+          "tag": "RIDE",
+          "text": "Wednesday: easy ride, 45 min, can talk the whole way",
+          "floor": "15 easy minutes",
+          "days": [
+            3
+          ],
+          "mins": 45,
+          "extra": true
+        },
+        {
+          "id": "ridehard",
+          "tag": "RIDE",
+          "text": "Sunday: hard ride, 20 km with 5 x (3 min hard, 3 min easy)",
+          "floor": "15 easy minutes",
+          "days": [
+            0
+          ],
+          "mins": 75,
+          "extra": true
         },
         {
           "id": "study",
