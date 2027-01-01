@@ -6,6 +6,6 @@ A nightly planner and habit tracker that runs the year in blocks, starting with 
 - **Week:** a review written from your ticks.
 - **Year:** all 365 days, goals, and a form for the next block.
 
-Each day won clears one pane of frosted glass over a beach sunset.
+Each day won clears one pane of frosted glass over a moonlit beach.
 
 `index.html` is the whole app. `local.js` lets it run outside Claude by saving to the browser's localStorage, with a sample plan. No build step: open `index.html` or serve the folder.
