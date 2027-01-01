@@ -130,12 +130,12 @@ if (!window.claude) {
           "unit": "work samples"
         },
         {
-          "id": "runtue",
+          "id": "runwed",
           "tag": "RUN",
-          "text": "Tuesday: speed",
+          "text": "Wednesday: speed",
           "floor": "10 easy minutes",
           "days": [
-            2
+            3
           ],
           "mins": 45,
           "target": 9,
@@ -143,17 +143,17 @@ if (!window.claude) {
           "full": 1,
           "low": 1,
           "notes": {
-            "2027-01-05": "Speed: 6 x (1 min quick, 2 min walk or jog)",
-            "2027-01-12": "Speed: 8 x (1 min quick, 2 min walk or jog)",
-            "2027-01-19": "Speed: 5 x 400 m in 2:42, walk 2 min between",
-            "2027-01-26": "Light week: 3 km easy",
-            "2027-02-02": "Speed: 6 x 400 m in 2:42, walk 2 min between",
-            "2027-02-09": "Speed: 4 x 600 m in 4:03, walk 2 min between",
-            "2027-02-16": "Speed: 4 x 800 m in 5:24, walk 3 min between",
-            "2027-02-23": "Light week: 4 x 400 m in 2:42, walk 2 min between",
-            "2027-03-02": "Speed: 3 x 1 km in 6:45, walk 3 min between",
-            "2027-03-09": "Test week: 4 x 400 m in 2:42, walk 2 min between",
-            "2027-03-16": "Easy 3 km, you are done"
+            "2027-01-06": "Speed: 6 x (1 min quick, 2 min walk or jog)",
+            "2027-01-13": "Speed: 8 x (1 min quick, 2 min walk or jog)",
+            "2027-01-20": "Speed: 5 x 400 m in 2:42, walk 2 min between",
+            "2027-01-27": "Light week: 3 km easy",
+            "2027-02-03": "Speed: 6 x 400 m in 2:42, walk 2 min between",
+            "2027-02-10": "Speed: 4 x 600 m in 4:03, walk 2 min between",
+            "2027-02-17": "Speed: 4 x 800 m in 5:24, walk 3 min between",
+            "2027-02-24": "Light week: 4 x 400 m in 2:42, walk 2 min between",
+            "2027-03-03": "Speed: 3 x 1 km in 6:45, walk 3 min between",
+            "2027-03-10": "Test week: 4 x 400 m in 2:42, walk 2 min between",
+            "2027-03-17": "Easy 3 km, you are done"
           }
         },
         {
@@ -210,25 +210,25 @@ if (!window.claude) {
           }
         },
         {
-          "id": "rideeasy",
+          "id": "ridehard",
           "tag": "RIDE",
-          "text": "Wednesday: easy ride, 45 min, can talk the whole way",
+          "text": "Monday: hard ride, 20 km with 5 x (3 min hard, 3 min easy)",
           "floor": "15 easy minutes",
           "days": [
-            3
+            1
           ],
-          "mins": 45,
+          "mins": 75,
           "extra": true
         },
         {
-          "id": "ridehard",
+          "id": "rideeasy",
           "tag": "RIDE",
-          "text": "Sunday: hard ride, 20 km with 5 x (3 min hard, 3 min easy)",
+          "text": "Sunday: easy ride, 45 min, can talk the whole way",
           "floor": "15 easy minutes",
           "days": [
             0
           ],
-          "mins": 75,
+          "mins": 45,
           "extra": true
         },
         {
