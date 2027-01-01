@@ -11,7 +11,8 @@ if (!window.claude) {
       "goals": {
         "CP": "Codeforces",
         "JOB": "Internship",
-        "RUN": "Running"
+        "RUN": "Running",
+        "STUDY": "Study"
       },
       "items": [
         {
@@ -130,7 +131,7 @@ if (!window.claude) {
         {
           "id": "runtue",
           "tag": "RUN",
-          "text": "Tuesday: 3 km easy",
+          "text": "Tuesday: speed",
           "floor": "10 easy minutes",
           "days": [
             2
@@ -139,12 +140,25 @@ if (!window.claude) {
           "target": 9,
           "unit": "runs",
           "full": 1,
-          "low": 1
+          "low": 1,
+          "notes": {
+            "2027-01-05": "Speed: 6 x (1 min quick, 2 min walk or jog)",
+            "2027-01-12": "Speed: 8 x (1 min quick, 2 min walk or jog)",
+            "2027-01-19": "Speed: 5 x 400 m in 2:42, walk 2 min between",
+            "2027-01-26": "Light week: 3 km easy",
+            "2027-02-02": "Speed: 6 x 400 m in 2:42, walk 2 min between",
+            "2027-02-09": "Speed: 4 x 600 m in 4:03, walk 2 min between",
+            "2027-02-16": "Speed: 4 x 800 m in 5:24, walk 3 min between",
+            "2027-02-23": "Light week: 4 x 400 m in 2:42, walk 2 min between",
+            "2027-03-02": "Speed: 3 x 1 km in 6:45, walk 3 min between",
+            "2027-03-09": "Test week: 4 x 400 m in 2:42, walk 2 min between",
+            "2027-03-16": "Easy 3 km, you are done"
+          }
         },
         {
           "id": "runthu",
           "tag": "RUN",
-          "text": "Thursday: 3 km easy",
+          "text": "Thursday: easy run",
           "floor": "10 easy minutes",
           "days": [
             4
@@ -153,12 +167,24 @@ if (!window.claude) {
           "target": 8,
           "unit": "runs",
           "full": 1,
-          "low": 1
+          "low": 1,
+          "notes": {
+            "2027-01-07": "Easy: 3 km, 8:15-8:45/km",
+            "2027-01-14": "Easy: 3 km, 8:15-8:45/km",
+            "2027-01-21": "Easy: 3 km, 8:15-8:45/km",
+            "2027-01-28": "Easy: 3 km, 8:15-8:45/km",
+            "2027-02-04": "Easy: 4 km, 8:15-8:45/km",
+            "2027-02-11": "Easy: 4 km, 8:15-8:45/km",
+            "2027-02-18": "Easy: 4 km, 8:15-8:45/km",
+            "2027-02-25": "Easy: 3 km, 8:15-8:45/km",
+            "2027-03-04": "Easy: 4 km, 8:15-8:45/km",
+            "2027-03-11": "Easy: 2 km, keep legs fresh for the 5K"
+          }
         },
         {
           "id": "runsat",
           "tag": "RUN",
-          "text": "Saturday: long slow run",
+          "text": "Saturday: long run",
           "floor": "10 easy minutes",
           "days": [
             6
@@ -169,17 +195,33 @@ if (!window.claude) {
           "full": 1,
           "low": 1,
           "notes": {
-            "2027-01-02": "Saturday: 4 km slow",
-            "2027-01-09": "Saturday: 4 km slow",
-            "2027-01-16": "Saturday: 4.5 km slow",
-            "2027-01-23": "Saturday: 4.5 km slow",
-            "2027-01-30": "Saturday: 5 km slow",
-            "2027-02-06": "Saturday: 5 km slow",
-            "2027-02-13": "Saturday: 5.5 km slow",
-            "2027-02-20": "Saturday: 5.5 km slow",
-            "2027-02-27": "Saturday: 6 km slow",
-            "2027-03-06": "Saturday: 6 km slow",
-            "2027-03-13": "Saturday: timed 5K"
+            "2027-01-02": "Long: 4 km slow, 8:30/km or slower",
+            "2027-01-09": "Long: 4.5 km slow, 8:30/km or slower",
+            "2027-01-16": "Long: 5 km slow, 8:30/km or slower",
+            "2027-01-23": "Long: 5.5 km slow, 8:30/km or slower",
+            "2027-01-30": "Long: 4 km slow, 8:30/km or slower",
+            "2027-02-06": "Long: 6 km slow, 8:30/km or slower",
+            "2027-02-13": "Long: 6.5 km slow, 8:30/km or slower",
+            "2027-02-20": "Long: 7 km slow, 8:30/km or slower",
+            "2027-02-27": "Long: 5 km slow, 8:30/km or slower",
+            "2027-03-06": "Long: 6 km slow, 8:30/km or slower",
+            "2027-03-13": "5K test: aim for under 34:00"
+          }
+        },
+        {
+          "id": "study",
+          "tag": "STUDY",
+          "text": "Weekly study catch-up",
+          "floor": "30 minutes",
+          "days": [
+            5,
+            6
+          ],
+          "mins": 90,
+          "extra": true,
+          "dowNotes": {
+            "5": "Catch up on this week's classes, in the gaps",
+            "6": "This week's problems without notes, then assignments"
           }
         }
       ]
