@@ -35,7 +35,7 @@ nav{display:flex;gap:4px}nav.glass{padding:5px;border-radius:30px}nav a{color:va
 #scene{position:relative}#scene canvas{display:block;width:100%;}
 #tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,minmax(0,1fr))}
 #tiles button{background:none;border:0;border-radius:22%;min-height:0;padding:0}#tiles button:hover:not(:disabled){background:none;box-shadow:inset 0 0 0 2px #fff8}#tiles .sel{box-shadow:inset 0 0 0 3px #fff}
-.big{font-size:52px}#stat p{margin:10px 0 0}
+.big{font-size:clamp(34px,3.6vw,46px)}#stat p{margin:10px 0 0}
 .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding-block:20px 48px;align-items:start}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -51,7 +51,7 @@ form.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}form.add input[type
 <div class="in"><div class="hero glass"><div id="scene"><canvas id="cv" aria-hidden="true"></canvas><div id="tiles"></div></div><div id="stat"></div></div></div>
 <div class="in two">
 <div class="glass"><div class="bar"><h2 id="dayname"></h2><div class="btns"><button id="prev" aria-label="Previous day">&larr;</button><button id="now">Today</button><button id="next" aria-label="Next day">&rarr;</button></div></div>
-<div id="warn"></div><div id="today"></div><div id="also"></div><h3>Any time this week</h3><div id="weekly"></div></div>
+<div id="warn"></div><div id="today"></div><div id="also"></div></div>
 <div class="glass"><div class="bar"><h2>Plan</h2><div class="btns" id="planday"></div></div>
 <p class="dim">Untick what won't happen, then paste this into Gemini.</p><div id="picks"></div><div id="out"></div><button id="copy" class="main">Copy for Gemini</button>
 <h3>Everything else</h3><small>Assignments, society work, anything. New ones go straight into the day you are planning. They never decide if a day is won.</small><div id="sides"></div>
@@ -105,6 +105,7 @@ const note=(i,d)=>i.notes?.[d]||i.weekNotes?.[mon(d)]||i.dowNotes?.[dow(d)]||i.t
 function status(d){const b=blk(d);if(!b)return null;const c=sched(b,d).filter(i=>!i.extra);const m=c.length?Math.min(...c.map(i=>val(d,i.id))):2;if(m)return m;return d>=real()?null:0}
 const wsum=(i,m)=>{let n=0;for(let k=0;k<7;k++)n+=val(add(m,k),i.id);return n};
 const total=(b,i)=>{let n=0;for(let d=b.start;d<=b.end;d=add(d,1)){const v=val(d,i.id);n+=i.per?v:v===2?(i.full??1):v===1?(i.low??0):0}return n};
+const aims=b=>{const o={};for(const i of b.items)if(i.target){const x=o[i.unit]??={unit:i.unit,now:0,target:0};x.now+=total(b,i);x.target+=i.target}return Object.values(o)};
 const q={};let failed=0;
 function save(path,data){const[c,id]=path.split('/');if(data===null)delete S[c][id];else S[c][id]=data;render();
  q[path]=(q[path]||Promise.resolve()).then(()=>data===null?db.doc(path).delete():db.doc(path).set(data)).then(()=>{if(failed){failed=0;say('')}}).catch(()=>{failed=1;say("That change didn't save. Check your connection and tap it again.")})}
@@ -139,20 +140,21 @@ function scene(b){const n=gap(b.start,b.end)+1,rows=Math.ceil(n/15),c=$('cv'),T=
  $('tiles').innerHTML=h}
 
 function tonight(){const b=blk(sel);$('dayname').textContent=nice(sel);
- if(!b){$('scene').hidden=true;$('stat').innerHTML='<p>No block covers this day. Plan one in the Year view.</p>';$('today').innerHTML=$('weekly').innerHTML='';$('warn').innerHTML=''}
+ if(!b){$('scene').hidden=true;$('stat').innerHTML='<p>No block covers this day. Plan one in the Year view.</p>';$('today').innerHTML='';$('warn').innerHTML=''}
  else{$('scene').hidden=false;scene(b);const n=gap(b.start,b.end)+1,k=gap(b.start,sel)+1;let w=0,past=0;for(let d=b.start;d<=b.end;d=add(d,1)){const s=status(d);if(s)w++;if(s!==null)past++}
- $('stat').innerHTML=`<div class="big">Day ${k} of ${n}</div><p>${w} ${w===1?'day':'days'} won${past?' out of '+past:''}</p>`+b.items.filter(i=>i.target).slice(0,5).map(i=>`<p><b>${total(b,i)}</b> / ${i.target} ${E(i.unit)}</p>`).join('');
+ $('stat').innerHTML=`<div class="big">Day ${k} of ${n}</div><p>${w} ${w===1?'day':'days'} won${past?' out of '+past:''}</p>`+aims(b).map(x=>`<p><b>${x.now}</b> / ${x.target} ${E(x.unit)}</p>`).join('');
  let a='';const y=add(sel,-1);if(y>=b.start&&status(y)===0)a+=`<p class="warn">Yesterday was a miss. Hit the floor today and the streak of misses ends at one.</p>`;
- if(b.items.some(i=>i.id==='check'&&(val(sel,'check')===1)))a+='<p class="warn">Skip the next run, and get it checked if it does not settle.</p>';
  const lw=S.reviews[add(mon(sel),-7)];if(lw?.shrink)a+=`<p class="dim">This week's change: make "${E(b.items.find(i=>i.id===lw.shrink)?.text||lw.shrink)}" smaller.</p>`;
  if(dow(sel)===0&&!S.reviews[mon(sel)]?.why)a+='<p><a href="#review" style="color:var(--sand)">Your weekly review is written. Two taps to finish it.</a></p>';
  $('warn').innerHTML=a;
- $('today').innerHTML=sched(b,sel).map(i=>{const v=val(sel,i.id),L=i.labels||['Floor','Done'];return `<div class="row"><div><b>${E(note(i,sel))}</b>${i.floor?`<small>Floor: ${E(i.floor)}</small>`:''}</div><div class="btns"><button class="low ${v===1?'on':''}" aria-pressed="${v===1}" data-i="${E(i.id)}" data-v="1">${E(L[0])}</button><button class="${v===2?'on':''}" aria-pressed="${v===2}" data-i="${E(i.id)}" data-v="2">${E(L[1])}</button></div></div>`}).join('')||'<p>Nothing scheduled. Rest.</p>';
- $('weekly').innerHTML=weekly(b).map(i=>{const s=wsum(i,mon(sel));return `<div class="row"><div><b>${E(note(i,sel))}</b><small>${s} of ${i.n} this week</small></div><div class="btns"><button data-w="${E(i.id)}" data-n="-1" aria-label="Remove one" ${val(sel,i.id)?'':'disabled'}>&minus;</button><button data-w="${E(i.id)}" data-n="1" class="${s>=i.n?'on':''}">${s>=i.n?'Done':'Did it'}</button></div></div>`}).join('')}
+ const row=i=>{if(i.per){const s=wsum(i,mon(sel));return `<div class="row"><div><b>${E(note(i,sel))}</b><small>Any day, ${s} of ${i.n} this week</small></div><div class="btns"><button data-w="${E(i.id)}" data-n="-1" aria-label="Remove one" ${val(sel,i.id)?'':'disabled'}>&minus;</button><button data-w="${E(i.id)}" data-n="1" class="${s>=i.n?'on':''}">${s>=i.n?'Done':'Did it'}</button></div></div>`}
+  if(!i.days.includes(dow(sel))){let d=sel;do d=add(d,1);while(!i.days.includes(dow(d)));return `<div class="row" style="opacity:.65"><div><b>${E(i.text)}</b><small>Not today. ${d<=b.end?'Next: '+nice(d):'Finished for this block'}</small></div></div>`}
+  const v=val(sel,i.id);return `<div class="row"><div><b>${E(note(i,sel))}</b>${i.floor?`<small>Floor: ${E(i.floor)}</small>`:''}</div><div class="btns"><button class="low ${v===1?'on':''}" aria-pressed="${v===1}" data-i="${E(i.id)}" data-v="1">Floor</button><button class="${v===2?'on':''}" aria-pressed="${v===2}" data-i="${E(i.id)}" data-v="2">Done</button></div></div>`};
+ $('today').innerHTML=[...new Set(b.items.map(i=>i.tag))].map(t=>`<h3>${E(b.goals?.[t]||t)}</h3>`+b.items.filter(i=>i.tag===t).map(row).join('')).join('')}
  plan();sides()}
 function plan(){const t=planNext?add(sel,1):sel,b=blk(t);$('planday').innerHTML=[sel,add(sel,1)].map((d,k)=>`<button data-p="${k}" class="${!!k===planNext?'on':''}" aria-pressed="${!!k===planNext}">${nice(d)}</button>`).join('');
- const L=[];if(b){for(const i of sched(b,t))if(i.id!=='check')L.push([i.id,i.tag,note(i,t),i.mins]);for(const i of weekly(b))if(wsum(i,mon(t))<i.n)L.push([i.id,i.tag,note(i,t),i.mins,!(i.plan||[]).includes(dow(t))||t<(i.from||'')])}
- const X=Object.entries(S.sides).filter(([,x])=>x.plan===t&&!x.done);for(const[id,x]of X)L.push(['s-'+id,x.tag||'OTHER',x.text,x.tag==='ASSIGNMENT'?60:30]);if(dow(t)===0)L.push(['rev','REVIEW','Weekly review in my planner',5]);
+ const L=[];if(b){for(const i of sched(b,t))L.push([i.id,i.tag,note(i,t),i.mins]);for(const i of weekly(b))if(wsum(i,mon(t))<i.n)L.push([i.id,i.tag,note(i,t),i.mins,!(i.plan||[]).includes(dow(t))||t<(i.from||'')])}
+ const X=Object.entries(S.sides).filter(([,x])=>x.plan===t&&!x.done);for(const[id,x]of X)L.push(['s-'+id,x.tag||'OTHER',x.text,x.tag==='ASSIGNMENT'?60:30]);
  const on=x=>off.has(t+x[0])!==!x[4];
  $('picks').innerHTML=L.map(x=>`<label class="pick"><input type="checkbox" data-k="${E(t+x[0])}" ${on(x)?'checked':''}><span>${E(x[2])}</span></label>`).join('')||'<p>Nothing planned for this day.</p>';if(X.length>3)$('picks').insertAdjacentHTML('beforeend',`<p class="dim">${X.length} extras on one day is a lot. Which one can move?</p>`);
  const Y=L.filter(on);$('out').textContent=Y.length?`Check my Google Calendar for ${nice(t)} ${P(t).getFullYear()}. Create these as tasks at times that fit my free gaps. Put CP, study and applications in gaps between classes, not in the evening. Runs and workouts can go in the evening. Don't move my classes.\n\n`+Y.map(x=>`- [${x[1]}] ${x[2]}${x[3]?` (${x[3]} min)`:''}`).join('\n'):'Pick at least one thing.';$('copy').disabled=!Y.length}
@@ -164,7 +166,7 @@ function sides(){const t=planNext?add(sel,1):sel,T={ASSIGNMENT:'Assignment',SOCI
 const WHY=['Nothing, good week','Planned too much','Classes or exams','Low energy','Avoided it','Forgot'];
 function stats(m){const now=real(),b=blk(m)||blk(add(m,6));let won=0,days=0,mis=[],rows=[];if(!b)return null;
  for(let k=0;k<7;k++){const d=add(m,k);if(d<b.start||d>b.end||d>now)continue;const s=status(d);if(s===null&&d===now)continue;days++;if(s)won++;else mis.push(d)}
- for(const i of b.items){if(i.id==='check')continue;if(i.per){rows.push({i,done:wsum(i,m),of:i.n});continue}let of=0,done=0;for(let k=0;k<7;k++){const d=add(m,k);if(d<b.start||d>b.end||!i.days.includes(dow(d)))continue;of++;if(val(d,i.id))done++}if(of)rows.push({i,done,of})}
+ for(const i of b.items){if(i.per){rows.push({i,done:wsum(i,m),of:i.n});continue}let of=0,done=0;for(let k=0;k<7;k++){const d=add(m,k);if(d<b.start||d>b.end||!i.days.includes(dow(d)))continue;of++;if(val(d,i.id))done++}if(of)rows.push({i,done,of})}
  return{b,won,days,mis,rows}}
 function review(){const s=stats(week),r=S.reviews[week]||{};$('wkname').textContent=nice(week)+' to '+nice(add(week,6));const live=!!s&&s.days>0;
  $('wkbig').textContent=live?`${s.won} of ${s.days} days won`:'Nothing to review yet';
@@ -179,7 +181,7 @@ function facts(s){if(!s||!s.days)return['Tick your first day and this fills itse
  const z=s.rows.filter(r=>!r.i.extra).sort((a,b)=>a.done/a.of-b.done/b.of);if(z.length){const lo=z[0],hi=z[z.length-1];if(hi.done)f.push(`Strongest: ${hi.i.text}, ${hi.done} of ${hi.of}.`);if(lo.done<lo.of)f.push(`Weakest: ${lo.i.text}, ${lo.done} of ${lo.of}.`)}
  const ex=Object.values(S.sides).filter(x=>x.done&&x.doneOn&&mon(x.doneOn)===mon(add(week,0))).length;if(ex)f.push(`Extras finished this week: ${ex}.`);
  if(s.mis.length)f.push('Missed: '+s.mis.map(nice).join(', ')+'.');for(let k=1;k<s.mis.length;k++)if(gap(s.mis[k-1],s.mis[k])===1){f.push('Two misses in a row. Shrink something this week.');break}
- const e=gap(s.b.start,real())+1,n=gap(s.b.start,s.b.end)+1;if(e>=7&&e<=n)for(const i of s.b.items)if(i.target){const g=Math.round(total(s.b,i)/e*n);f.push(`${i.unit[0].toUpperCase()+i.unit.slice(1)}: on pace for ${g}, target ${i.target}.`)}
+ const e=gap(s.b.start,real())+1,n=gap(s.b.start,s.b.end)+1;if(e>=7&&e<=n)for(const x of aims(s.b))f.push(`${x.unit[0].toUpperCase()+x.unit.slice(1)}: on pace for ${Math.round(x.now/e*n)}, target ${x.target}.`)
  return f}
 
 const ST=['Not now','Active','Done'];
