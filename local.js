@@ -13,7 +13,7 @@ if (!window.claude) {
       { id: 'contest', tag: 'CP', text: '1 contest', per: 'week', n: 1, plan: [0], mins: 150, target: 8, unit: 'contests' }
     ] } },
     goals: { g1: { n: 1, text: 'Codeforces 1600', state: 1 }, g2: { n: 2, text: 'Sub-30 5K', state: 1 } },
-    sides: { s1: { text: 'Sample side quest', due: '', done: false } }
+    sides: { s1: { text: 'Sample assignment', due: '', tag: 'ASSIGNMENT', done: false } }
   };
   let store = sample;
   try { store = { ...sample, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}

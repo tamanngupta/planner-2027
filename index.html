@@ -51,11 +51,11 @@ form.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}form.add input[type
 <div class="in"><div class="hero glass"><div id="scene"><canvas id="cv" aria-hidden="true"></canvas><div id="tiles"></div></div><div id="stat"></div></div></div>
 <div class="in two">
 <div class="glass"><div class="bar"><h2 id="dayname"></h2><div class="btns"><button id="prev" aria-label="Previous day">&larr;</button><button id="now">Today</button><button id="next" aria-label="Next day">&rarr;</button></div></div>
-<div id="warn"></div><div id="today"></div><h3>Any time this week</h3><div id="weekly"></div></div>
+<div id="warn"></div><div id="today"></div><div id="also"></div><h3>Any time this week</h3><div id="weekly"></div></div>
 <div class="glass"><div class="bar"><h2>Plan</h2><div class="btns" id="planday"></div></div>
 <p class="dim">Untick what won't happen, then paste this into Gemini.</p><div id="picks"></div><div id="out"></div><button id="copy" class="main">Copy for Gemini</button>
-<h3>Side quests</h3><small>Star one to add it to the plan. One at a time.</small><div id="sides"></div>
-<form class="add" id="sideform"><input type="text" id="side-text" aria-label="New side quest" placeholder="New side quest" maxlength="140" required><input type="date" id="side-due" aria-label="Due date"><button>Add</button></form></div>
+<h3>Everything else</h3><small>Assignments, society work, anything. New ones go straight into the day you are planning. They never decide if a day is won.</small><div id="sides"></div>
+<form class="add" id="sideform"><input type="text" id="side-text" aria-label="New task" placeholder="New task" maxlength="140" required><select id="side-tag" aria-label="Type"><option value="ASSIGNMENT">Assignment</option><option value="SOCIETY">Society</option><option value="OTHER">Other</option></select><input type="date" id="side-due" aria-label="Due date"><button>Add</button></form></div>
 </div></section>
 
 <section id="v-review" class="in">
@@ -96,7 +96,7 @@ const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)},a
 const dow=s=>P(s).getDay(),mon=s=>add(s,-((dow(s)+6)%7)),gap=(a,b)=>Math.round((P(b)-P(a))/864e5),nice=s=>D[dow(s)]+' '+P(s).getDate()+' '+M[P(s).getMonth()];
 // the day rolls over at 4am, so planning after midnight still belongs to the same night
 const real=()=>iso(new Date(Date.now()-4*36e5));
-const S={days:{},reviews:{},sides:{},goals:{},blocks:{}};let db,sel,week,planNext,off=new Set,star=null,view='tonight';
+const S={days:{},reviews:{},sides:{},goals:{},blocks:{}};let db,sel,week,planNext,off=new Set,view='tonight';
 const blocks=()=>Object.entries(S.blocks).map(([id,b])=>({id,...b})).sort((a,b)=>a.start<b.start?-1:1);
 const blk=d=>blocks().find(b=>b.start<=d&&d<=b.end);
 const sched=(b,d)=>b?b.items.filter(i=>!i.per&&i.days.includes(dow(d))):[],weekly=b=>b?b.items.filter(i=>i.per):[];
@@ -152,12 +152,14 @@ function tonight(){const b=blk(sel);$('dayname').textContent=nice(sel);
  plan();sides()}
 function plan(){const t=planNext?add(sel,1):sel,b=blk(t);$('planday').innerHTML=[sel,add(sel,1)].map((d,k)=>`<button data-p="${k}" class="${!!k===planNext?'on':''}" aria-pressed="${!!k===planNext}">${nice(d)}</button>`).join('');
  const L=[];if(b){for(const i of sched(b,t))if(i.id!=='check')L.push([i.id,i.tag,note(i,t),i.mins]);for(const i of weekly(b))if(wsum(i,mon(t))<i.n)L.push([i.id,i.tag,note(i,t),i.mins,!(i.plan||[]).includes(dow(t))||t<(i.from||'')])}
- if(star&&S.sides[star]&&!S.sides[star].done)L.push(['side','SIDE',S.sides[star].text,30]);if(dow(t)===0)L.push(['rev','REVIEW','Weekly review in my planner',5]);
+ const X=Object.entries(S.sides).filter(([,x])=>x.plan===t&&!x.done);for(const[id,x]of X)L.push(['s-'+id,x.tag||'OTHER',x.text,x.tag==='ASSIGNMENT'?60:30]);if(dow(t)===0)L.push(['rev','REVIEW','Weekly review in my planner',5]);
  const on=x=>off.has(t+x[0])!==!x[4];
- $('picks').innerHTML=L.map(x=>`<label class="pick"><input type="checkbox" data-k="${E(t+x[0])}" ${on(x)?'checked':''}><span>${E(x[2])}</span></label>`).join('')||'<p>Nothing planned for this day.</p>';
+ $('picks').innerHTML=L.map(x=>`<label class="pick"><input type="checkbox" data-k="${E(t+x[0])}" ${on(x)?'checked':''}><span>${E(x[2])}</span></label>`).join('')||'<p>Nothing planned for this day.</p>';if(X.length>3)$('picks').insertAdjacentHTML('beforeend',`<p class="dim">${X.length} extras on one day is a lot. Which one can move?</p>`);
  const Y=L.filter(on);$('out').textContent=Y.length?`Check my Google Calendar for ${nice(t)} ${P(t).getFullYear()}. Create these as tasks at times that fit my free gaps. Put CP, study and applications in gaps between classes, not in the evening. Runs and workouts can go in the evening. Don't move my classes.\n\n`+Y.map(x=>`- [${x[1]}] ${x[2]}${x[3]?` (${x[3]} min)`:''}`).join('\n'):'Pick at least one thing.';$('copy').disabled=!Y.length}
-function sides(){const a=Object.entries(S.sides).sort((x,y)=>(x[1].done?1:0)-(y[1].done?1:0)||String(x[1].due||'9').localeCompare(String(y[1].due||'9')));
- $('sides').innerHTML=a.map(([id,s])=>{const late=s.due&&!s.done&&s.due<real();return `<div class="side"><input type="checkbox" id="sd-${E(id)}" data-sd="${E(id)}" ${s.done?'checked':''}><span><label for="sd-${E(id)}" ${s.done?'style="text-decoration:line-through;opacity:.6"':''}>${E(s.text)}</label>${s.due?`<small style="display:block${late?';color:var(--coral)':''}">${late?'Was due ':'By '}${E(nice(s.due))}</small>`:''}</span>${s.done?`<button data-rm="${E(id)}">Remove</button>`:`<button data-star="${E(id)}" class="${star===id?'on':''}" aria-pressed="${star===id}">${star===id?'In plan':'Star'}</button>`}</div>`}).join('')||'<p class="dim">None yet.</p>'}
+function sides(){const t=planNext?add(sel,1):sel,T={ASSIGNMENT:'Assignment',SOCIETY:'Society'},A=Object.entries(S.sides).filter(([,x])=>x.plan===sel);
+ $('also').innerHTML=A.length?'<h3>Also today</h3>'+A.map(([id,x])=>`<label class="pick"><input type="checkbox" data-sd="${E(id)}" ${x.done?'checked':''}><span ${x.done?'style="text-decoration:line-through;opacity:.6"':''}>${E(x.text)}</span></label>`).join(''):'';
+ const a=Object.entries(S.sides).sort((x,y)=>(x[1].done?1:0)-(y[1].done?1:0)||String(x[1].due||'9').localeCompare(String(y[1].due||'9')));
+ $('sides').innerHTML=a.map(([id,s])=>{const late=s.due&&!s.done&&s.due<real();return `<div class="side"><input type="checkbox" id="sd-${E(id)}" data-sd="${E(id)}" ${s.done?'checked':''}><span><label for="sd-${E(id)}" ${s.done?'style="text-decoration:line-through;opacity:.6"':''}>${E(s.text)}</label>${s.due||T[s.tag]?`<small style="display:block${late?';color:var(--coral)':''}">${[T[s.tag],s.due&&(late?'Was due ':'By ')+E(nice(s.due))].filter(Boolean).join(', ')}</small>`:''}</span>${s.done?`<button data-rm="${E(id)}">Remove</button>`:`<button data-star="${E(id)}" class="${s.plan===t?'on':''}" aria-pressed="${s.plan===t}">${s.plan===t?'In plan':'Add'}</button>`}</div>`}).join('')||'<p class="dim">None yet.</p>'}
 
 const WHY=['Nothing, good week','Planned too much','Classes or exams','Low energy','Avoided it','Forgot'];
 function stats(m){const now=real(),b=blk(m)||blk(add(m,6));let won=0,days=0,mis=[],rows=[];if(!b)return null;
@@ -175,6 +177,7 @@ function review(){const s=stats(week),r=S.reviews[week]||{};$('wkname').textCont
 function facts(s){if(!s||!s.days)return['Tick your first day and this fills itself in.'];const f=[],p=stats(add(week,-7));
  if(p&&p.days>2&&s.days>2){const a=Math.round(s.won/s.days*100),b=Math.round(p.won/p.days*100);f.push(a===b?`Same win rate as last week: ${a}%.`:`Win rate ${a}%, ${a>b?'up':'down'} from ${b}% last week.`)}
  const z=s.rows.filter(r=>!r.i.extra).sort((a,b)=>a.done/a.of-b.done/b.of);if(z.length){const lo=z[0],hi=z[z.length-1];if(hi.done)f.push(`Strongest: ${hi.i.text}, ${hi.done} of ${hi.of}.`);if(lo.done<lo.of)f.push(`Weakest: ${lo.i.text}, ${lo.done} of ${lo.of}.`)}
+ const ex=Object.values(S.sides).filter(x=>x.done&&x.doneOn&&mon(x.doneOn)===mon(add(week,0))).length;if(ex)f.push(`Extras finished this week: ${ex}.`);
  if(s.mis.length)f.push('Missed: '+s.mis.map(nice).join(', ')+'.');for(let k=1;k<s.mis.length;k++)if(gap(s.mis[k-1],s.mis[k])===1){f.push('Two misses in a row. Shrink something this week.');break}
  const e=gap(s.b.start,real())+1,n=gap(s.b.start,s.b.end)+1;if(e>=7&&e<=n)for(const i of s.b.items)if(i.target){const g=Math.round(total(s.b,i)/e*n);f.push(`${i.unit[0].toUpperCase()+i.unit.slice(1)}: on pace for ${g}, target ${i.target}.`)}
  return f}
@@ -189,15 +192,15 @@ addEventListener('hashchange',route);
 function today(){let d=real(),b=blocks()[0];planNext=true;if(b&&d<b.start){d=b.start;planNext=false}return d}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!sel)return;const x=t.dataset;
  if(x.d){sel=x.d;render()}else if(x.v){const v=+x.v;setv(sel,x.i,val(sel,x.i)===v?0:v)}else if(x.w)setv(sel,x.w,Math.max(0,val(sel,x.w)+ +x.n));
- else if(x.p){planNext=x.p==='1';render()}else if(x.star){star=star===x.star?null:x.star;render()}else if(x.rm)save('sides/'+x.rm,null);
+ else if(x.p){planNext=x.p==='1';render()}else if(x.star){const o=S.sides[x.star],t=planNext?add(sel,1):sel;save('sides/'+x.star,{...o,plan:o.plan===t?'':t})}else if(x.rm)save('sides/'+x.rm,null);
  else if(x.why){const r=S.reviews[week]||{};save('reviews/'+week,{...r,why:r.why===x.why?'':x.why})}else if(x.g){const g=S.goals[x.g];save('goals/'+x.g,{...g,state:((g.state||0)+1)%3})}
  else if(t.id==='prev'){sel=add(sel,-1);render()}else if(t.id==='next'){sel=add(sel,1);render()}else if(t.id==='now'){sel=today();render()}
  else if(t.id==='wprev'){week=add(week,-7);render()}else if(t.id==='wnext'){week=add(week,7);render()}
  else if(t.id==='copy')copy($('out').textContent,t);
  else if(t.id==='copyrev'){const s=stats(week),r=S.reviews[week]||{},b=s.b.items.find(i=>i.id===r.shrink);copy(`My week, ${nice(week)} to ${nice(add(week,6))}\n${s.won} of ${s.days} days won\n`+s.rows.map(x=>`- ${x.i.text}: ${x.done}/${x.of}`).join('\n')+`\n\n${facts(s).join('\n')}\n\nIn the way: ${r.why||'not answered'}\nMaking smaller: ${b?b.text:'nothing'}${r.note?'\nNote: '+r.note:''}\n\nBe blunt: what should I change next week?`,t)}});
-document.addEventListener('change',e=>{const t=e.target,x=t.dataset;if(x.k){off.has(x.k)?off.delete(x.k):off.add(x.k);plan();document.querySelector(`[data-k="${CSS.escape(x.k)}"]`)?.focus()}else if(x.sd)save('sides/'+x.sd,{...S.sides[x.sd],done:t.checked});
+document.addEventListener('change',e=>{const t=e.target,x=t.dataset;if(x.k){off.has(x.k)?off.delete(x.k):off.add(x.k);plan();document.querySelector(`[data-k="${CSS.escape(x.k)}"]`)?.focus()}else if(x.sd)save('sides/'+x.sd,{...S.sides[x.sd],done:t.checked,doneOn:t.checked?sel:''});
  else if(t.id==='shrink')save('reviews/'+week,{...S.reviews[week],shrink:t.value});else if(t.id==='note')save('reviews/'+week,{...S.reviews[week],note:t.value.trim()})});
-$('sideform').addEventListener('submit',e=>{e.preventDefault();const v=$('side-text').value.trim();if(!v||!db)return;save('sides/s'+Date.now(),{text:v,due:$('side-due').value,done:false});e.target.reset()});
+$('sideform').addEventListener('submit',e=>{e.preventDefault();const v=$('side-text').value.trim();if(!v||!db)return;save('sides/s'+Date.now(),{text:v,due:$('side-due').value,tag:$('side-tag').value,plan:planNext?add(sel,1):sel,done:false});e.target.reset()});
 $('blockform').addEventListener('submit',e=>{e.preventDefault();const a=$('b-start').value,z=$('b-end').value,bad=m=>$('b-err').textContent=m;if(z<a)return bad('The end is before the start.');if(blocks().some(b=>a<=b.end&&z>=b.start))return bad('Those dates overlap another block.');
  const items=[];for(const[k,l]of $('b-items').value.split('\n').filter(l=>l.trim()).entries()){const[g,t,f,d]=l.split('|').map(s=>s?.trim());const days=!d||/daily|every/i.test(d)?[0,1,2,3,4,5,6]:D.map((n,j)=>new RegExp(n,'i').test(d)?j:-1).filter(j=>j>=0);if(!t||!days.length)return bad('Line '+(k+1)+' needs a tag, an action and days.');items.push({id:'a'+k,tag:g.toUpperCase(),text:t,floor:f||'',days,target:days.length*Math.round((gap(a,z)+1)/7),unit:t.toLowerCase(),low:1})}
  if(!items.length)return bad('Add at least one action.');save('blocks/b'+Date.now(),{name:$('b-name').value.trim(),start:a,end:z,items});bad('');e.target.reset()});
@@ -207,5 +210,5 @@ $('blockform').addEventListener('submit',e=>{e.preventDefault();const a=$('b-sta
   if(got.size===5){if(!sel){clearTimeout(slow);sel=today();week=mon(sel);say('');$('app').hidden=false;route()}else render()}},()=>{clearTimeout(slow);say("Your saved days couldn't load. Reopen the page to try again.")})})();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),was={},t={};for(const i of['side-text','side-due','b-name','b-start','b-end','b-items'])was[i]=$(i).value;addEventListener('input',e=>{if(!(e.target.id in was))return;t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).map(i=>[i,$(i).value])}))},true);h?.ready(d=>d?._?.forEach(([i,v])=>{if($(i)&&!$(i).value)$(i).value=v}))</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),was={},t={};for(const i of['side-text','side-tag','side-due','b-name','b-start','b-end','b-items'])was[i]=$(i).value;addEventListener('input',e=>{if(!(e.target.id in was))return;t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).map(i=>[i,$(i).value])}))},true);h?.ready(d=>d?._?.forEach(([i,v])=>{if($(i)&&(!$(i).value||i==='side-tag'))$(i).value=v}))</script>
 </body></html>
